@@ -1,0 +1,45 @@
+services:
+  left-bird:
+    image: bird
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+      - NET_RAW
+    # https://docs.docker.com/reference/compose-file/services/#networks
+    networks:
+      bgp-peering:
+        ipv4_address: 172.28.5.2
+      left-network:
+        ipv4_address: 172.28.1.2
+    volumes:
+      - ./left_bird:/etc/bird
+  right-bird:
+    image: bird
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+      - NET_RAW
+    networks:
+      bgp-peering: 
+        ipv4_address: 172.28.5.3
+      right-network:
+        ipv4_address: 172.28.2.3
+    volumes:
+      - ./right_bird:/etc/bird
+networks:
+  # see https://docs.docker.com/reference/compose-file/networks/
+  bgp-peering:
+    driver: bridge
+    ipam:
+      config: 
+        - subnet: 172.28.5.0/24
+  left-network:
+    driver: bridge
+    ipam:
+      config: 
+        - subnet: 172.28.1.0/24
+  right-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.2.0/24
